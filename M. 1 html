@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Management System | BCA Semester 3</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Central Library</h1>
+  <p>Library Management System · BCA Semester 3 project</p>
+</header>
+
+<nav id="nav" aria-label="Sections">
+  <button data-view="dashboard" class="on">Dashboard</button>
+  <button data-view="books">Books</button>
+  <button data-view="members">Members</button>
+  <button data-view="circ">Issue &amp; return</button>
+  <button data-view="ds">Data structures lab</button>
+  <button data-view="dbms">Database (SQL)</button>
+</nav>
+
+<main>
+  <section id="v-dashboard" class="view">
+    <div id="stats" class="stats"></div>
+    <h2>Overdue books</h2>
+    <div id="overdue"></div>
+  </section>
+
+  <section id="v-books" class="view" hidden>
+    <h2>Add a book</h2>
+    <form id="bookForm" class="row" novalidate>
+      <label>ISBN (10 or 13 digits)<input name="isbn" required inputmode="numeric"></label>
+      <label>Title<input name="title" required></label>
+      <label>Author<input name="author" required></label>
+      <label>Category<input name="category" required placeholder="e.g. Computer Science"></label>
+      <label>Copies<input name="copies" type="number" min="1" max="50" value="1" required></label>
+      <button class="primary">Add book</button>
+    </form>
+    <p id="bookErr" class="err" role="alert"></p>
+
+    <h2>Catalogue</h2>
+    <div class="row tools">
+      <label>Search title or author<input id="q" type="search"></label>
+      <label>Sort by
+        <select id="sortBy"><option value="title">Title</option><option value="author">Author</option><option value="category">Category</option><option value="isbn">ISBN</option></select>
+      </label>
+      <label>Algorithm
+        <select id="algo"><option value="merge">Merge sort</option><option value="bubble">Bubble sort</option></select>
+      </label>
+    </div>
+    <p id="sortInfo" class="note"></p>
+    <div id="bookTable" class="scroll"></div>
+  </section>
+
+  <section id="v-members" class="view" hidden>
+    <h2>Register a member</h2>
+    <form id="memForm" class="row" novalidate>
+      <label>Full name<input name="name" required></label>
+      <label>Member type
+        <select name="type"><option>Student</option><option>Faculty</option></select>
+      </label>
+      <button class="primary">Register</button>
+    </form>
+    <p id="memErr" class="err" role="alert"></p>
+    <p class="note">Students: 3 books for 14 days, fine ₹2 per day. Faculty: 8 books for 30 days, fine ₹1 per day.</p>
+    <div id="memTable" class="scroll"></div>
+  </section>
+
+  <section id="v-circ" class="view" hidden>
+    <h2>Issue a book</h2>
+    <form id="issueForm" class="row">
+      <label>Member<select id="iMember"></select></label>
+      <label>Book<select id="iBook"></select></label>
+      <button class="primary">Issue book</button>
+    </form>
+    <h2>Return a book</h2>
+    <form id="returnForm" class="row">
+      <label>Issued book<select id="rTx"></select></label>
+      <label>Return date<input id="rDate" type="date"></label>
+      <button class="primary">Return book</button>
+    </form>
+    <p class="note">Pick a later return date to see the fine being calculated.</p>
+    <div class="row"><button id="undoBtn">Undo last action</button></div>
+    <p id="circMsg" class="msg" role="status"></p>
+    <h2>All transactions</h2>
+    <div id="txTable" class="scroll"></div>
+  </section>
+
+  <section id="v-ds" class="view" hidden>
+    <div class="grid">
+      <article class="card"><h3>Stack: undo history</h3><p class="note">LIFO. Every issue or return is pushed; Undo pops the top.</p><div id="stackBox"></div></article>
+      <article class="card"><h3>Queue: reservations</h3><p class="note">FIFO. If no copy is free, the member joins the queue for that book.</p><div id="queueBox"></div></article>
+      <article class="card"><h3>Linked list: member history</h3>
+        <label>Member<select id="hMember"></select></label>
+        <div id="listBox"></div></article>
+      <article class="card"><h3>Linear vs binary search</h3>
+        <form id="searchForm" class="row"><label>ISBN<input id="sIsbn" inputmode="numeric"></label><button class="primary">Compare</button></form>
+        <div id="searchBox"></div></article>
+      <article class="card"><h3>Hash map: ISBN index</h3><p class="note">A <code>Map</code> gives O(1) lookup by ISBN. Recently viewed books (click a title in the catalogue) are kept in a stack.</p><div id="recentBox"></div></article>
+    </div>
+  </section>
+
+  <section id="v-dbms" class="view" hidden>
+    <h2>Schema</h2>
+    <pre class="schema">books(<b>isbn</b>, title, author, category, copies, available)
+members(<b>member_id</b>, name, type)
+transactions(<b>tx_id</b>, isbn → books, member_id → members,
+             issue_date, due_date, return_date, fine)
+
+1NF: every column holds one value.
+2NF: no partial dependency (single-column primary keys).
+3NF: member and book details live in their own tables, not repeated in transactions.</pre>
+    <h2>Run a query</h2>
+    <p class="note">Supports SELECT columns FROM table [WHERE col = / &gt; / &lt; / LIKE value] [ORDER BY col], and COUNT(*).</p>
+    <textarea id="sql" rows="3" spellcheck="false">SELECT title, author FROM books WHERE category = 'Computer Science' ORDER BY title</textarea>
+    <div class="row">
+      <button id="runSql" class="primary">Run query</button>
+      <button class="chip" data-sql="SELECT * FROM members">members</button>
+      <button class="chip" data-sql="SELECT COUNT(*) FROM transactions">count transactions</button>
+      <button class="chip" data-sql="SELECT * FROM books WHERE available &lt; 2">low stock</button>
+    </div>
+    <div id="sqlOut" class="scroll"></div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
